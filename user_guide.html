@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformation Office — User Guide</title>
+<style>
+  :root {
+    --primary: #1F3864;
+    --primary-light: #4472C4;
+    --accent: #BDD7EE;
+    --green: #00B050;
+    --amber: #FFC000;
+    --red: #FF0000;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --text: #222;
+    --muted: #666;
+    --border: #E0E0E0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 0 6px 18px rgba(31, 56, 100, 0.2);
+  }
+  .cover h1 {
+    font-size: 2.4rem;
+    margin: 0 0 10px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .cover .sub {
+    font-size: 1.15rem;
+    opacity: 0.9;
+    margin-bottom: 20px;
+  }
+  .cover .meta {
+    font-size: 0.9rem;
+    opacity: 0.75;
+    border-top: 1px solid rgba(255,255,255,0.3);
+    padding-top: 16px;
+    margin-top: 20px;
+  }
+  .cover .badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.15);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 2px 4px;
+  }
+
+  /* Table of contents */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 40px;
+  }
+  .toc h2 {
+    margin-top: 0;
+    color: var(--primary);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px;
+    font-size: 1.3rem;
+  }
+  .toc ol {
+    columns: 2;
+    column-gap: 36px;
+    padding-left: 22px;
+    margin: 10px 0 0;
+  }
+  .toc li { padding: 4px 0; break-inside: avoid; }
+  .toc a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Section */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    scroll-margin-top: 20px;
+  }
+  section h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section > .section-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  section h3 {
+    color: var(--primary);
+    font-size: 1.1rem;
+    margin: 22px 0 8px;
+  }
+  section h4 {
+    font-size: 1rem;
+    margin: 16px 0 6px;
+    color: #333;
+  }
+
+  /* Elements */
+  code, kbd {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    background: #F0F2F5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #C7254E;
+  }
+  pre {
+    background: #1F2937;
+    color: #F3F4F6;
+    padding: 14px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .callout {
+    border-left: 4px solid var(--primary-light);
+    background: #F0F6FE;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+  }
+  .callout.tip    { border-color: var(--green); background: #EDFBF1; }
+  .callout.warn   { border-color: var(--amber); background: #FFF8E6; }
+  .callout.danger { border-color: var(--red);   background: #FEEFEF; }
+  .callout strong { display: block; margin-bottom: 2px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #F9FAFB; }
+
+  .rag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: white;
+  }
+  .rag-green { background: var(--green); }
+  .rag-amber { background: var(--amber); color: #333; }
+  .rag-red   { background: var(--red); }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .step-card {
+    background: #F7F9FC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .step-card .num {
+    width: 28px; height: 28px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  .step-card h4 { margin: 0 0 4px; }
+  .step-card p  { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media print {
+    body { background: white; }
+    section, .toc, .cover { box-shadow: none; page-break-inside: avoid; }
+    .cover { background: var(--primary) !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     COVER
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div style="font-size:3rem; margin-bottom: 8px;">🏢</div>
+  <h1>Transformation Office</h1>
+  <div class="sub">Local Portfolio Management System — User Guide</div>
+  <div>
+    <span class="badge">Version 1.0</span>
+    <span class="badge">Streamlit + SQLite</span>
+    <span class="badge">Runs Locally</span>
+    <span class="badge">HKD Currency</span>
+  </div>
+  <div class="meta">
+    A complete portfolio management system for Transformation Office Heads managing
+    multiple simultaneous change programmes.<br>
+    Runs entirely on your PC — no servers, no cloud, no DevOps.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="toc">
+  <h2>📑 Table of Contents</h2>
+  <ol>
+    <li><a href="#intro">Introduction &amp; Overview</a></li>
+    <li><a href="#quickstart">Installation &amp; Quick Start</a></li>
+    <li><a href="#dashboard">1. Portfolio Dashboard</a></li>
+    <li><a href="#projects">2. Projects</a></li>
+    <li><a href="#stakeholders">3. Stakeholders</a></li>
+    <li><a href="#updates">4. Updates &amp; Actions</a></li>
+    <li><a href="#milestones">5. Milestones</a></li>
+    <li><a href="#reports">6. Reports (PPT / Excel)</a></li>
+    <li><a href="#import">Excel Import Workflow</a></li>
+    <li><a href="#troubleshoot">Troubleshooting &amp; FAQ</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     1. INTRODUCTION
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="intro">
+  <h2>🎯 Introduction &amp; Overview</h2>
+  <div class="section-sub">Why this system exists, and what it does for you.</div>
+
+  <h3>The Problem</h3>
+  <p>
+    A Transformation Office Head running multiple simultaneous change programmes faces
+    three compounding problems:
+  </p>
+  <ul>
+    <li><strong>No single view</strong> across all projects — status lives in scattered spreadsheets and email threads.</li>
+    <li><strong>Too many stakeholders</strong> to track systematically — contact frequency slips, relationships go cold.</li>
+    <li><strong>High reporting overhead</strong> — weekly PowerPoints and dashboards consume hours that could go toward actually solving problems.</li>
+  </ul>
+
+  <h3>The Solution</h3>
+  <p>
+    This system gives you <strong>one local web app</strong> that covers all three:
+    a live portfolio dashboard, a stakeholder CRM, and one-click PowerPoint/Excel
+    generation — all running on your own PC, with no servers to manage and no
+    cloud subscriptions.
+  </p>
+
+  <h3>What You Get</h3>
+  <div class="step-grid">
+    <div class="step-card">
+      <h4>📊 Portfolio Dashboard</h4>
+      <p>Live RAG status, KPI tiles, Gantt timeline, and overdue alerts across every project.</p>
+    </div>
+    <div class="step-card">
+      <h4>🗂️ Project Cards</h4>
+      <p>Every project shows the 8 essentials: name, objective, team, timeline, status, next steps, risks, details.</p>
+    </div>
+    <div class="step-card">
+      <h4>👥 Stakeholder CRM</h4>
+      <p>Automatic overdue tracking based on each contact's required frequency. Never lose a relationship.</p>
+    </div>
+    <div class="step-card">
+      <h4>✅ Action Tracker</h4>
+      <p>All open actions across the portfolio in one list, sorted by priority and overdue status.</p>
+    </div>
+    <div class="step-card">
+      <h4>📑 One-Click PowerPoint</h4>
+      <p>Boardroom-ready status deck generated in seconds — with RAG colours, charts, and per-project slides.</p>
+    </div>
+    <div class="step-card">
+      <h4>📤 Excel Import</h4>
+      <p>Project owners fill in an Excel template offline — upload and the whole dashboard refreshes.</p>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <strong>✨ Key design principle</strong>
+    Data stays on your machine. Back up by copying one file:
+    <code>data/transformation_office.db</code>.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     2. INSTALLATION / QUICK START
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="quickstart">
+  <h2>⚡ Installation &amp; Quick Start</h2>
+  <div class="section-sub">Get the system running on your PC in under 3 minutes.</div>
+
+  <h3>Prerequisites</h3>
+  <ul>
+    <li><strong>Python 3.10 or higher</strong> — download from <code>python.org</code> if not already installed.</li>
+    <li><strong>~100 MB disk space</strong> for dependencies.</li>
+    <li><strong>Any modern browser</strong> — Chrome, Edge, Safari, or Firefox.</li>
+  </ul>
+
+  <h3>First-Time Setup</h3>
+  <div class="step-grid">
+    <div class="step-card">
+      <div class="num">1</div>
+      <h4>Open a terminal</h4>
+      <p>Navigate to the project folder (where <code>app.py</code> lives).</p>
+    </div>
+    <div class="step-card">
+      <div class="num">2</div>
+      <h4>Install dependencies</h4>
+      <p>One-time: <code>pip install -r requirements.txt</code></p>
+    </div>
+    <div class="step-card">
+      <div class="num">3</div>
+      <h4>Launch the app</h4>
+      <p>Run: <code>streamlit run app.py</code></p>
+    </div>
+    <div class="step-card">
+      <div class="num">4</div>
+      <h4>Open in browser</h4>
+      <p>Streamlit auto-opens <code>http://localhost:8501</code>.</p>
+    </div>
+  </div>
+
+  <h3>Command Reference</h3>
+<pre><code># One-time installation
+pip install -r requirements.txt
+
+# Every time you want to use the app
+streamlit run app.py
+
+# Or use the all-in-one launcher (Mac/Linux)
+./run.sh
+
+# Stop the app
+Press Ctrl+C in the terminal</code></pre>
+
+  <div class="callout tip">
+    <strong>💡 First launch</strong>
+    On first run, the database is automatically created at
+    <code>data/transformation_office.db</code> and seeded with 6 example Hong
+    Kong transformation projects so you can explore everything immediately.
+  </div>
+
+  <h3>Daily Workflow</h3>
+  <ol>
+    <li>Open terminal in the project folder.</li>
+    <li>Run <code>streamlit run app.py</code>.</li>
+    <li>Browser opens to the Portfolio Dashboard automatically.</li>
+    <li>Navigate using the sidebar (Projects → Stakeholders → Reports, etc.).</li>
+    <li>When done, return to the terminal and press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+  </ol>
+
+  <h3>Data Backup</h3>
+  <p>
+    All your data lives in one file: <code>data/transformation_office.db</code>.
+    To back it up, simply copy that file to OneDrive / a USB drive / another folder.
+    To restore, paste the file back — done.
+  </p>
+
+  <div class="callout warn">
+    <strong>⚠️ Do NOT edit the <code>.db</code> file directly</strong>
+    Always use the app to update data. The database enforces constraints
+    (e.g., RAG must be Red/Amber/Green) that raw editing can break.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     3. DASHBOARD
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="dashboard">
+  <h2>📊 1. Portfolio Dashboard</h2>
+  <div class="section-sub">Your home page — a single-screen health check of everything.</div>
+
+  <p>
+    This is the <strong>landing page</strong> when you launch the app. It's designed
+    to answer one question in under 10 seconds: <em>"what needs my attention today?"</em>
+  </p>
+
+  <h3>Screen Layout</h3>
+
+  <h4>① KPI Tiles (top row)</h4>
+  <p>Four large tiles show instant health indicators:</p>
+  <table>
+    <thead>
+      <tr><th style="width:30%;">Tile</th><th>What it shows</th><th>When to worry</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Active Projects</strong></td><td>Total number of projects in the portfolio</td><td>Informational — no alert</td></tr>
+      <tr><td><strong>🔴 Critical (Red)</strong></td><td>Projects with Red RAG status</td><td>Any number &gt; 0 requires immediate escalation</td></tr>
+      <tr><td><strong>⚠️ Overdue Actions</strong></td><td>Action items past their due date</td><td>Review the list at the bottom of the page</td></tr>
+      <tr><td><strong>📞 Contacts Due</strong></td><td>Stakeholders not contacted within their required frequency</td><td>Head to Stakeholders page to log contact</td></tr>
+    </tbody>
+  </table>
+
+  <h4>② Portfolio Status Table</h4>
+  <p>
+    All projects listed with colour-coded RAG status. Sort by clicking column headers.
+    Columns include: name, programme, phase, RAG, % complete, owner, and counts of
+    open milestones/overdue actions/open risks.
+  </p>
+
+  <h4>③ RAG Donut + % Complete Bar</h4>
+  <p>
+    Side-by-side charts: the donut shows the portfolio split by
+    <span class="rag rag-green">Green</span>
+    <span class="rag rag-amber">Amber</span>
+    <span class="rag rag-red">Red</span>, and the bar chart ranks projects by
+    completion percentage. Both are interactive — hover for details.
+  </p>
+
+  <h4>④ Project Timeline (Gantt)</h4>
+  <p>
+    Every project plotted on a horizontal timeline with start → end dates,
+    colour-coded by RAG status. Useful for spotting scheduling conflicts and
+    concentrated go-live windows.
+  </p>
+
+  <h4>⑤ Alerts Row</h4>
+  <p>Two side-by-side tables for immediate action:</p>
+  <ul>
+    <li><strong>📞 Stakeholder Contact Alerts</strong> — everyone overdue for a touchpoint, sorted by how many days since last contact. Red highlight means &gt;30 days.</li>
+    <li><strong>🎯 Upcoming Milestones (Next 30 Days)</strong> — everything due in the coming month, with status colour-coding.</li>
+  </ul>
+
+  <h4>⑥ Overdue Action Items</h4>
+  <p>
+    Every action past its due date with priority highlighting. High-priority items
+    show in red; medium in amber.
+  </p>
+
+  <h3>Typical Daily Use</h3>
+  <div class="callout">
+    <strong>🌅 Morning routine (2 minutes)</strong>
+    <ol style="margin:6px 0 0 18px;">
+      <li>Scan the four KPI tiles — any red numbers?</li>
+      <li>Check <em>Stakeholder Contact Alerts</em> — need to call anyone today?</li>
+      <li>Check <em>Upcoming Milestones</em> — anything due this week?</li>
+      <li>Check <em>Overdue Actions</em> — need to chase any owners?</li>
+    </ol>
+  </div>
+
+  <div class="callout tip">
+    <strong>💡 Tip</strong>
+    Data on this page is always live. When you update a project's RAG status,
+    return to this page — the KPI tiles and charts refresh automatically.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     4. PROJECTS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="projects">
+  <h2>🗂️ 2. Projects</h2>
+  <div class="section-sub">Browse, view in detail, create, and edit projects.</div>
+
+  <p>
+    The Projects page has three tabs: <strong>Project List</strong>,
+    <strong>Project Detail</strong>, and <strong>Add / Edit Project</strong>.
+  </p>
+
+  <h3>Tab 1 — Project List</h3>
+  <p>
+    Every project displayed as a full card with the <strong>8 key items</strong>
+    clearly visible. Filters at the top let you narrow by Programme, Phase, RAG
+    status, or search by name.
+  </p>
+
+  <h4>The 8 Items Every Card Shows</h4>
+  <table>
+    <thead>
+      <tr><th style="width:22%;">Item</th><th>What it contains</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>🏷️ <strong>Project Name</strong></td><td>Large bold heading with programme and phase subtitle</td></tr>
+      <tr><td>🎯 <strong>Objective</strong></td><td>2–3 line purpose statement</td></tr>
+      <tr><td>👥 <strong>Team Members</strong></td><td>Every team member with their role and department</td></tr>
+      <tr><td>📅 <strong>Timeline</strong></td><td>Start → End date with % complete progress bar</td></tr>
+      <tr><td>🚦 <strong>As-Is Status</strong></td><td>Large RAG badge plus current status narrative</td></tr>
+      <tr><td>➡️ <strong>Next Steps</strong></td><td>Numbered top 3 next actions</td></tr>
+      <tr><td>⚠️ <strong>Risks</strong></td><td>Top open risks with probability/impact badges</td></tr>
+      <tr><td>📋 <strong>Project Details</strong></td><td>Phase, programme, budget vs spend, workstream count</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tab 2 — Project Detail</h3>
+  <p>
+    Pick any project from the dropdown (or click <em>View Detail →</em> on a list card).
+    You'll see the full drill-down:
+  </p>
+  <ul>
+    <li>Header with project name, RAG badge, and key metadata.</li>
+    <li><strong>Left column:</strong> Objective, Team Members, Timeline, As-Is Status.</li>
+    <li><strong>Right column:</strong> Next Steps, Top Risks (colour-coded), Project Details.</li>
+    <li><strong>Workstreams table</strong> — each sub-component with RAG and % complete.</li>
+    <li><strong>Milestones table</strong> — status colour-coded (Complete / Pending / At Risk / Overdue).</li>
+    <li><strong>Latest Updates</strong> — expandable history of status updates.</li>
+    <li><strong>Open Actions</strong> — outstanding action items for this project.</li>
+  </ul>
+
+  <h3>Tab 3 — Add / Edit Project</h3>
+  <p>
+    Either pick an existing project to edit, or choose "➕ Create New Project".
+    Fields are grouped into three areas:
+  </p>
+
+  <h4>Project Information</h4>
+  <ul>
+    <li><strong>Name *</strong> — the unique project name.</li>
+    <li><strong>Programme</strong> — portfolio grouping (e.g. "Digital", "Finance", "People").</li>
+    <li><strong>Owner *</strong> — primary project manager.</li>
+    <li><strong>Phase</strong> — Initiation / Planning / Execution / Closure.</li>
+    <li><strong>RAG Status</strong> — <span class="rag rag-green">Green</span> <span class="rag rag-amber">Amber</span> <span class="rag rag-red">Red</span></li>
+    <li><strong>% Complete</strong> — slider 0–100.</li>
+    <li><strong>Priority</strong> — 1 (highest) to 5 (lowest).</li>
+    <li><strong>Objective *</strong> — the "why" of the project.</li>
+    <li><strong>As-Is Status</strong> — current narrative (displayed prominently on cards).</li>
+    <li><strong>Next Steps</strong> — one action per line.</li>
+  </ul>
+
+  <h4>Dates &amp; Budget</h4>
+  <ul>
+    <li><strong>Start Date / End Date</strong> — format: YYYY-MM-DD (e.g. 2025-06-30).</li>
+    <li><strong>Budget (HK$)</strong> — total project budget.</li>
+    <li><strong>Spend to Date (HK$)</strong> — cumulative amount spent.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>💡 RAG status pulsing through the system</strong>
+    When you change a project's RAG here, the Dashboard KPI tiles, the Portfolio
+    Table, the Gantt chart, and the PowerPoint report all update automatically.
+    One edit, everywhere updated.
+  </div>
+
+  <div class="callout warn">
+    <strong>⚠️ Date format matters</strong>
+    Dates must be in <code>YYYY-MM-DD</code> format (e.g., <code>2025-06-30</code>).
+    Other formats will be accepted as strings but won't sort or filter correctly.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     5. STAKEHOLDERS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="stakeholders">
+  <h2>👥 3. Stakeholders</h2>
+  <div class="section-sub">A CRM for your change programme — never lose a relationship.</div>
+
+  <p>
+    Managing a transformation office means juggling dozens of stakeholders across
+    C-suite sponsors, workstream leads, and informed parties. This page makes sure
+    no relationship goes cold.
+  </p>
+
+  <h3>How Overdue Detection Works</h3>
+  <p>
+    Every stakeholder has a <strong>communication frequency</strong> (Weekly,
+    Fortnightly, Monthly, or Ad Hoc). The system automatically flags anyone whose
+    last contact is older than their frequency threshold:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Frequency</th><th>Overdue threshold</th><th>Typical use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Weekly</td><td>&gt; 7 days since last contact</td><td>Project team leads you meet regularly</td></tr>
+      <tr><td>Fortnightly</td><td>&gt; 14 days</td><td>Project sponsors, senior managers</td></tr>
+      <tr><td>Monthly</td><td>&gt; 30 days</td><td>C-suite, broader stakeholders</td></tr>
+      <tr><td>Ad Hoc</td><td>Never auto-flags</td><td>Vendors, external advisors</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tab 1 — Contact List</h3>
+  <p>
+    All stakeholders as full cards, ordered with overdue first. Each card shows:
+    name, role, department, engagement level, communication frequency, last contact
+    date, days since contact, and linked projects. Overdue rows have a red border.
+  </p>
+
+  <h4>Log a Contact</h4>
+  <p>Click <strong>📞 Log Contact</strong> on any stakeholder card. A small form appears:</p>
+  <ul>
+    <li><strong>Date</strong> — defaults to today.</li>
+    <li><strong>Method</strong> — Meeting / Teams / Call / Email / Workshop.</li>
+    <li><strong>Related Project</strong> — optional link to one of your projects.</li>
+    <li><strong>Summary</strong> — what was discussed.</li>
+    <li><strong>Follow-up</strong> — any action required.</li>
+    <li><strong>Your name</strong> — who's logging this.</li>
+  </ul>
+  <p>
+    When saved, the stakeholder's "last contact date" updates automatically —
+    they drop off the overdue list, and the event is written to the communication log.
+  </p>
+
+  <h3>Tab 2 — Add / Edit Stakeholder</h3>
+  <p>
+    Pick an existing stakeholder from the dropdown to edit, or create a new one.
+    Key fields:
+  </p>
+  <ul>
+    <li><strong>Name, Role, Department</strong> — identification.</li>
+    <li><strong>Email, Phone</strong> — contact channels.</li>
+    <li><strong>Engagement Level</strong>: Decision Maker / Sponsor / Workstream Lead / Informed.</li>
+    <li><strong>Communication Frequency</strong> — drives overdue detection.</li>
+    <li><strong>Last Contact Date</strong> — initial baseline.</li>
+    <li><strong>Associated Projects</strong> — multi-select, links the stakeholder to one or more projects.</li>
+  </ul>
+
+  <h3>Tab 3 — Communication Log</h3>
+  <p>
+    Every logged contact, sorted newest first. Filter by stakeholder or by project
+    to reconstruct conversation history. Useful for:
+  </p>
+  <ul>
+    <li>Audit trail for governance reviews.</li>
+    <li>Catching up on a project before a meeting.</li>
+    <li>Handing over a stakeholder to a colleague.</li>
+  </ul>
+
+  <h3>Tab 4 — Engagement Matrix</h3>
+  <p>
+    A heatmap with stakeholders as rows and projects as columns. Each cell shows
+    the engagement level (DM / Spo / Wor / Inf) with colour intensity. Instantly
+    spot:
+  </p>
+  <ul>
+    <li>Which stakeholders are over-committed (many projects).</li>
+    <li>Which projects lack decision-maker involvement.</li>
+    <li>Coverage gaps across your portfolio.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>💡 Weekly discipline</strong>
+    Set aside 15 minutes every Friday: open this page, filter "Show overdue
+    contacts only", and clear the list by sending a note or scheduling a catch-up.
+    You'll never have a cold relationship again.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     6. UPDATES & ACTIONS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="updates">
+  <h2>📝 4. Updates &amp; Actions</h2>
+  <div class="section-sub">Record status updates and track action items across the portfolio.</div>
+
+  <h3>Tab 1 — Project Updates</h3>
+  <p>
+    The rolling narrative log. Each entry captures a point-in-time status for a
+    single project. Filter by project to review history.
+  </p>
+
+  <h4>Adding an Update</h4>
+  <p>Click the <strong>Add New Update</strong> toggle at the top, then fill in:</p>
+  <ul>
+    <li><strong>Project</strong> — which project the update is for.</li>
+    <li><strong>RAG Status</strong> — will <em>also</em> update the master project record.</li>
+    <li><strong>Date</strong> — when the status applies (defaults to today).</li>
+    <li><strong>Your Name</strong> — author.</li>
+    <li><strong>Highlights</strong> — what went well.</li>
+    <li><strong>Blockers</strong> — what's in the way.</li>
+    <li><strong>Status Summary *</strong> — the narrative.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>💡 One update, two effects</strong>
+    Logging an update with a new RAG status automatically changes the project's
+    master RAG — so the Dashboard refreshes too. No double-entry.
+  </div>
+
+  <h3>Tab 2 — Action Items</h3>
+  <p>
+    Every action across the portfolio in one list. Use the filters at the top:
+    Project, Status (multi-select), Priority, Owner search.
+  </p>
+
+  <h4>Action Card Layout</h4>
+  <p>Each action is a colour-coded card:</p>
+  <ul>
+    <li><strong>Red left border</strong> = overdue.</li>
+    <li><strong>Amber left border</strong> = High priority (not overdue).</li>
+    <li><strong>Grey border</strong> = on track.</li>
+  </ul>
+
+  <h4>Inline Status Update</h4>
+  <p>
+    On each action card there's a status dropdown. Change it to
+    <em>In Progress</em> / <em>Closed</em> / <em>Cancelled</em> — the change saves
+    instantly. No need to open a separate edit screen.
+  </p>
+
+  <h4>Adding a New Action</h4>
+  <p>Toggle <strong>Add New Action Item</strong> at the top and fill the form:</p>
+  <ul>
+    <li>Project, Title, Owner (required).</li>
+    <li>Due Date, Status, Priority (High / Medium / Low).</li>
+    <li>Description (optional).</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     7. MILESTONES
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="milestones">
+  <h2>🗓️ 5. Milestones</h2>
+  <div class="section-sub">Track key dates and spot schedule risk early.</div>
+
+  <p>
+    Milestones are the key moments that matter: a go-live, a sign-off, a phase
+    gate. This page gives you a cross-portfolio view.
+  </p>
+
+  <h3>Filter Row</h3>
+  <ul>
+    <li><strong>Project</strong> — narrow to one project or see all.</li>
+    <li><strong>Status</strong> — Pending / At Risk / Overdue / Complete.</li>
+    <li><strong>From / To dates</strong> — restrict to a date window.</li>
+  </ul>
+
+  <h3>Summary Tiles</h3>
+  <p>
+    Five tiles at the top: Total, Complete, Pending, At Risk, Overdue — each in
+    its own colour for quick visual scanning.
+  </p>
+
+  <h3>Milestone Timeline Chart</h3>
+  <p>
+    An interactive scatter plot with milestones plotted by date (x-axis) and project
+    (y-axis). Colour-coded by status. Hover for milestone name and due date.
+  </p>
+
+  <h3>Milestone List</h3>
+  <p>
+    Full table with colour-coded status column. Sort by any column.
+  </p>
+
+  <h3>Add / Update a Milestone</h3>
+  <p>
+    Expand the <strong>➕ Add / Update Milestone</strong> section. Fields:
+  </p>
+  <ul>
+    <li><strong>Project *</strong> — which project this belongs to.</li>
+    <li><strong>Milestone Name *</strong> — e.g. "Phase 2 UAT Complete".</li>
+    <li><strong>Due Date *</strong> — YYYY-MM-DD.</li>
+    <li><strong>Completed Date</strong> — fill in when done.</li>
+    <li><strong>Status</strong> — Pending / At Risk / Overdue / Complete.</li>
+    <li><strong>Owner, Description</strong> — optional context.</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>⚠️ Auto-overdue detection</strong>
+    When you load the Milestones page, any "Pending" milestones whose due date has
+    passed are automatically reclassified as "Overdue". This happens silently —
+    no button to click.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     8. REPORTS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="reports">
+  <h2>📊 6. Reports (PowerPoint &amp; Excel)</h2>
+  <div class="section-sub">One-click boardroom-ready output. The biggest time-saver of the whole system.</div>
+
+  <h3>Tab 1 — PowerPoint Report</h3>
+  <p>
+    Generate a fully-formatted status deck in seconds. The slides produced:
+  </p>
+  <ol>
+    <li><strong>Title Slide</strong> — custom title, date, author.</li>
+    <li><strong>Executive Summary</strong> — four KPI boxes (Total / Green / Amber / Red), overdue-actions callout, portfolio summary table.</li>
+    <li><strong>RAG Portfolio Overview</strong> — all selected projects in one colour-coded table.</li>
+    <li><strong>Per-Project Slides</strong> — one slide per selected project showing all 8 key items: objective, team, timeline, progress bar, as-is status, next steps, top risks, budget, open actions, upcoming milestones.</li>
+    <li><strong>Risk &amp; Issue Register</strong> — consolidated cross-portfolio risk table.</li>
+  </ol>
+
+  <h4>How to Generate</h4>
+  <ol>
+    <li>Customise <strong>Report Title</strong>, <strong>Author</strong>, <strong>Date</strong>.</li>
+    <li>In the multi-select, pick which projects to include (defaults to all).</li>
+    <li>Click <strong>🚀 Generate PowerPoint</strong>.</li>
+    <li>Click <strong>⬇️ Download PowerPoint</strong>.</li>
+    <li>Open the downloaded <code>.pptx</code> in PowerPoint or Keynote — ready to present or further edit.</li>
+  </ol>
+
+  <div class="callout tip">
+    <strong>💡 RAG colours survive the export</strong>
+    The cells in PowerPoint tables are filled with the exact same Red / Amber / Green
+    hex colours as the app — so your deck looks consistent with what your audience
+    sees on screen.
+  </div>
+
+  <h3>Tab 2 — Excel Export</h3>
+  <p>
+    Download everything as a multi-sheet Excel workbook. Sheets:
+    Projects, Milestones, Stakeholders, Actions, Risks. Each sheet is
+    colour-coded, has frozen header rows, and auto-filter enabled.
+  </p>
+
+  <h4>How to Use Excel Export</h4>
+  <ol>
+    <li>Tick/untick the sheets you want.</li>
+    <li>Click <strong>⬇️ Export to Excel</strong>.</li>
+    <li>Click <strong>⬇️ Download Excel</strong>.</li>
+  </ol>
+  <p>Use cases:</p>
+  <ul>
+    <li>Ad-hoc analysis (pivot tables, filters).</li>
+    <li>Sharing a data snapshot with external consultants.</li>
+    <li>Archiving monthly portfolio state.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     9. EXCEL IMPORT WORKFLOW
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="import">
+  <h2>📤 Excel Import Workflow</h2>
+  <div class="section-sub">The key feature for distributed teams — owners update offline, you refresh the dashboard.</div>
+
+  <p>
+    You don't need every project owner to learn this system. They just fill in an
+    Excel template and send it back. The import tab handles the rest.
+  </p>
+
+  <h3>End-to-End Flow</h3>
+  <div class="step-grid">
+    <div class="step-card">
+      <div class="num">1</div>
+      <h4>Download template</h4>
+      <p>Reports page → "Import from Excel" tab → click <strong>Download Excel Template</strong>. The template comes pre-filled with current project names &amp; data.</p>
+    </div>
+    <div class="step-card">
+      <div class="num">2</div>
+      <h4>Distribute</h4>
+      <p>Email or share via OneDrive/Teams. Owners only see their own project rows — they can delete the rest if preferred.</p>
+    </div>
+    <div class="step-card">
+      <div class="num">3</div>
+      <h4>Owners fill in</h4>
+      <p>Update RAG, % complete, As-Is Status, Next Steps, highlights, blockers. Takes ~5 minutes per project.</p>
+    </div>
+    <div class="step-card">
+      <div class="num">4</div>
+      <h4>Upload</h4>
+      <p>Drop the completed file in the <strong>Upload</strong> widget and click <strong>Import Data</strong>. Dashboard refreshes immediately.</p>
+    </div>
+  </div>
+
+  <h3>Template Column Reference</h3>
+  <table>
+    <thead>
+      <tr><th>Column</th><th style="width:12%;">Required</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>project_name</code></td><td>✅</td><td>Must match project name exactly (case-insensitive).</td></tr>
+      <tr><td><code>rag_status</code></td><td>✅</td><td>Must be Red, Amber, or Green.</td></tr>
+      <tr><td><code>as_is_status</code></td><td>✅</td><td>Current status narrative.</td></tr>
+      <tr><td><code>pct_complete</code></td><td>❌</td><td>Number 0–100.</td></tr>
+      <tr><td><code>next_steps</code></td><td>❌</td><td>One action per line (use Alt+Enter in Excel).</td></tr>
+      <tr><td><code>highlights</code></td><td>❌</td><td>What went well this period.</td></tr>
+      <tr><td><code>blockers</code></td><td>❌</td><td>What's in the way.</td></tr>
+      <tr><td><code>budget_hkd</code></td><td>❌</td><td>Total budget in HK$.</td></tr>
+      <tr><td><code>spend_to_date</code></td><td>❌</td><td>Cumulative spend in HK$.</td></tr>
+      <tr><td><code>author</code></td><td>❌</td><td>Who completed this update.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What Happens After Upload</h3>
+  <ul>
+    <li>For each row, the system finds the matching project by name.</li>
+    <li>Project master record updated (RAG, % complete, as-is, next steps, budget, spend).</li>
+    <li>A new entry added to the <strong>project_updates</strong> log with highlights/blockers.</li>
+    <li>You get a summary: ✅ successfully imported, ⚠️ warnings (e.g. unknown project names), ❌ errors.</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>⚠️ Partial imports are OK</strong>
+    If 5 rows succeed and 1 has a bad RAG value, the 5 good rows still import.
+    You'll see warnings for the bad row. Fix it and re-upload — that one row
+    will be imported on the second pass.
+  </div>
+
+  <div class="callout tip">
+    <strong>💡 Regenerate the template regularly</strong>
+    The template always reflects current project names. If you add a new project,
+    re-download the template before sending to owners.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     10. TROUBLESHOOTING & FAQ
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section id="troubleshoot">
+  <h2>🛟 Troubleshooting &amp; FAQ</h2>
+  <div class="section-sub">Common issues and answers.</div>
+
+  <h3>Installation Issues</h3>
+
+  <h4>"pip: command not found"</h4>
+  <p>
+    Python isn't installed, or not on your PATH. Install Python 3.10+ from
+    <code>python.org</code>. On Windows, tick <em>"Add Python to PATH"</em> during
+    installation.
+  </p>
+
+  <h4>"streamlit: command not found" after pip install</h4>
+  <p>
+    The install may have gone into a user folder not on your PATH. Try:
+    <code>python -m streamlit run app.py</code>.
+  </p>
+
+  <h4>Installation is very slow</h4>
+  <p>
+    The first install downloads ~100 MB (Streamlit, Plotly, pandas, python-pptx).
+    On slow connections this can take 5–10 minutes. It's a one-time cost.
+  </p>
+
+  <h3>Running the App</h3>
+
+  <h4>Browser doesn't open automatically</h4>
+  <p>
+    Manually visit <code>http://localhost:8501</code>. If port 8501 is taken,
+    run <code>streamlit run app.py --server.port 8502</code>.
+  </p>
+
+  <h4>"Address already in use" error</h4>
+  <p>
+    Another Streamlit app is running. Either stop it (<kbd>Ctrl</kbd>+<kbd>C</kbd>
+    in its terminal) or use a different port as above.
+  </p>
+
+  <h4>App shows blank page / doesn't refresh</h4>
+  <p>
+    Hard-refresh the browser: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows) or
+    <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac).
+  </p>
+
+  <h3>Data Issues</h3>
+
+  <h4>I accidentally deleted data — can I undo?</h4>
+  <p>
+    If you've been backing up <code>data/transformation_office.db</code>, just
+    restore the file. Otherwise changes cannot be undone — there's no "undo"
+    button. Back up weekly.
+  </p>
+
+  <h4>I want to start fresh with no data</h4>
+  <p>
+    Delete <code>data/transformation_office.db</code>. On next launch, the app
+    will recreate it and seed the 6 example projects. To start with <em>no</em>
+    example data, also edit <code>app.py</code> and comment out the <code>run_seed()</code> call.
+  </p>
+
+  <h4>Excel import says "project not found"</h4>
+  <p>
+    The <code>project_name</code> in your Excel row must match an existing project
+    name in the system (case-insensitive). Re-download the template to get the
+    current names — or create the project first in the Projects page.
+  </p>
+
+  <h3>Reports</h3>
+
+  <h4>PowerPoint download button doesn't appear</h4>
+  <p>
+    Make sure at least one project is selected in the multi-select. Click
+    <strong>🚀 Generate PowerPoint</strong> first — the download button appears
+    after generation completes.
+  </p>
+
+  <h4>Charts look pixelated in PowerPoint</h4>
+  <p>
+    Charts are exported as high-resolution PNGs. If they still look rough,
+    resize in PowerPoint using the corner handle (hold Shift to maintain aspect
+    ratio).
+  </p>
+
+  <h3>General FAQ</h3>
+
+  <h4>Can multiple people use the system at the same time?</h4>
+  <p>
+    Yes, but with caveats. If you open the app in two browser tabs or two
+    browsers on the same machine, both work — SQLite uses WAL mode so concurrent
+    reads are fine. For true multi-user use, host the app on a shared server
+    (Streamlit Cloud, an internal VM, etc.) and be aware that SQLite handles
+    handfuls of users comfortably but not dozens.
+  </p>
+
+  <h4>Can I change the currency from HKD?</h4>
+  <p>
+    Search the codebase for <code>HK$</code> and replace. The currency is just a
+    display prefix — the numbers are plain floats.
+  </p>
+
+  <h4>Where is my data stored?</h4>
+  <p>
+    One file: <code>data/transformation_office.db</code>. That's it. No cloud
+    sync, no external services, no account to create.
+  </p>
+
+  <h4>Can I deploy this to the internal server?</h4>
+  <p>
+    Yes. Streamlit runs as a simple web server — any internal Linux/Windows
+    machine with Python works. Use <code>streamlit run app.py --server.port 80</code>
+    (may require admin), or put it behind nginx/IIS. Consider swapping SQLite
+    for Postgres if you expect &gt;20 concurrent users.
+  </p>
+
+  <h4>API Error: Stream idle timeout — partial response received?</h4>
+  <p>
+    This isn't an error from the app itself — it's a network/API issue that
+    happens when a request takes too long to respond. Not related to running the
+    Streamlit app locally. If you see it while using Streamlit's Cloud or a
+    proxy, try refreshing the browser or checking your network connection.
+  </p>
+
+  <h3>Getting Help</h3>
+  <p>If something isn't working:</p>
+  <ol>
+    <li>Check the terminal where <code>streamlit run app.py</code> is running — error messages appear there.</li>
+    <li>Hard-refresh your browser.</li>
+    <li>Restart the app (<kbd>Ctrl</kbd>+<kbd>C</kbd>, then run again).</li>
+    <li>As a last resort: delete <code>data/transformation_office.db</code> to reset.</li>
+  </ol>
+</section>
+
+<div class="footer">
+  <p>
+    <strong>Transformation Office — Portfolio Management System</strong><br>
+    User Guide v1.0 · Generated for local use · No external dependencies required
+  </p>
+  <p style="margin-top:10px;">
+    💾 Your data lives in <code>data/transformation_office.db</code> — back it up!
+  </p>
+</div>
+
+</div>
+</body>
+</html>
