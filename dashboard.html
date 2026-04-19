@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏢 Transformation Office Dashboard</title>
+
+<!-- Chart.js for charts, SheetJS for Excel parsing -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+/* ── Reset & Variables ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary:   #1F3864;
+  --primary2:  #2E5FA3;
+  --green:     #00B050;
+  --amber:     #FFC000;
+  --red:       #C00000;
+  --green-bg:  #E2EFDA;
+  --amber-bg:  #FFF2CC;
+  --red-bg:    #FFE8E8;
+  --bg:        #F0F2F6;
+  --card:      #FFFFFF;
+  --border:    #E0E0E0;
+  --text:      #1a1a1a;
+  --muted:     #666;
+  --shadow:    0 2px 8px rgba(0,0,0,.08);
+  --radius:    10px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.topbar {
+  background: var(--primary);
+  color: #fff;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar h1  { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+.topbar .sub { font-size: 0.78rem; opacity: .75; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+#last-updated { font-size: 0.78rem; opacity: .7; }
+
+.main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+.section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #E8EEF8;
+}
+
+/* ── Upload Zone ────────────────────────────────────────────────────────── */
+#upload-zone {
+  border: 2.5px dashed #A0B4D0;
+  border-radius: var(--radius);
+  background: #EEF3FA;
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  margin-bottom: 24px;
+}
+#upload-zone:hover,
+#upload-zone.drag-over {
+  border-color: var(--primary2);
+  background: #DDE8F5;
+}
+#upload-zone .icon  { font-size: 2.8rem; margin-bottom: 10px; }
+#upload-zone h2     { font-size: 1.2rem; color: var(--primary); margin-bottom: 6px; }
+#upload-zone p      { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
+#upload-zone .btns  { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  padding: 9px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: opacity .15s;
+}
+.btn:hover        { opacity: .85; }
+.btn-primary      { background: var(--primary); color: white; }
+.btn-outline      { background: white; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-green        { background: var(--green); color: white; }
+#file-input       { display: none; }
+
+/* ── Dashboard sections (hidden until file loaded) ── */
+#dashboard { display: none; }
+
+/* ── KPI Tiles ──────────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-tile {
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  color: white;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.kpi-tile .val   { font-size: 2.5rem; font-weight: 800; line-height: 1.1; }
+.kpi-tile .lbl   { font-size: .78rem; opacity: .88; margin-top: 4px; }
+.kpi-blue        { background: var(--primary); }
+.kpi-green       { background: var(--green); }
+.kpi-amber       { background: #BF8F00; }
+.kpi-red         { background: var(--red); }
+.kpi-dark        { background: #5a3e00; }
+
+/* ── Portfolio Table ─────────────────────────────────────────────────────── */
+.table-wrap      { overflow-x: auto; }
+table            { width: 100%; border-collapse: collapse; font-size: .875rem; }
+thead th {
+  background: var(--primary);
+  color: white;
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+tbody td         { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:hover td { background: #F5F8FE; }
+.rag-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rag-Green { background: var(--green);  color: white; }
+.rag-Amber { background: var(--amber);  color: #333;  }
+.rag-Red   { background: var(--red);    color: white; }
+.progress-bar-wrap { background: #eee; border-radius: 4px; height: 8px; min-width: 80px; }
+.progress-bar-fill { height: 8px; border-radius: 4px; transition: width .3s; }
+
+/* ── Two-col layout ─────────────────────────────────────────────────────── */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+@media(max-width:800px) { .row2 { grid-template-columns: 1fr; } }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+@media(max-width:900px) { .row3 { grid-template-columns: 1fr 1fr; } }
+@media(max-width:600px) { .row3 { grid-template-columns: 1fr; } }
+
+/* ── Project Cards ──────────────────────────────────────────────────────── */
+.project-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+@media(max-width:600px) { .project-cards-grid { grid-template-columns: 1fr; } }
+.project-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.pc-header {
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pc-name  { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+.pc-meta  { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+.pc-body  { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.pc-col   { padding: 12px 18px; }
+.pc-col:first-child { border-right: 1px solid var(--border); }
+.pc-field { margin-bottom: 10px; }
+.pc-label {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 3px;
+}
+.pc-value { font-size: .85rem; color: var(--text); line-height: 1.45; }
+.pc-value.muted { color: var(--muted); font-style: italic; }
+.team-chip {
+  display: inline-block;
+  background: #E8EEF8;
+  color: var(--primary);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: .75rem;
+  font-weight: 600;
+  margin: 1px 2px;
+}
+.risk-item {
+  background: var(--red-bg);
+  border-left: 3px solid var(--red);
+  border-radius: 0 4px 4px 0;
+  padding: 4px 8px;
+  font-size: .8rem;
+  margin-bottom: 4px;
+}
+.step-item { font-size: .85rem; padding: 2px 0; }
+.step-num  { color: var(--primary); font-weight: 700; margin-right: 4px; }
+
+/* ── Chart containers ───────────────────────────────────────────────────── */
+.chart-container { position: relative; height: 240px; }
+
+/* ── Alerts ────────────────────────────────────────────────────────────── */
+.alert-list { list-style: none; }
+.alert-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .875rem;
+  gap: 8px;
+}
+.alert-list li:last-child { border-bottom: none; }
+.alert-badge {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-red    { background: var(--red-bg);   color: var(--red);   }
+.badge-amber  { background: var(--amber-bg); color: #7F6000;      }
+.badge-green  { background: var(--green-bg); color: #375623;      }
+.badge-blue   { background: #E8EEF8;         color: var(--primary); }
+
+/* ── Timeline (Gantt) ───────────────────────────────────────────────────── */
+.gantt-wrap  { overflow-x: auto; }
+.gantt-row   { display: grid; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0; font-size: .82rem; }
+.gantt-label { min-width: 180px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.gantt-track { position: relative; height: 20px; border-radius: 4px; background: #EEE; min-width: 400px; }
+.gantt-bar   { position: absolute; top: 0; height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 6px; font-size: .72rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; }
+
+/* ── Misc ───────────────────────────────────────────────────────────────── */
+.empty-msg { color: var(--muted); font-style: italic; font-size: .875rem; padding: 12px 0; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+.tag  { display: inline-block; padding: 1px 8px; border-radius: 8px; font-size:.75rem; font-weight:600; background:#E8EEF8; color:var(--primary); margin: 1px 2px; }
+</style>
+</head>
+<body>
+
+<!-- ── Top Bar ──────────────────────────────────────────────────────────── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span style="font-size:1.5rem">🏢</span>
+    <div>
+      <div class="topbar h1" style="font-size:1.1rem;font-weight:700">Transformation Office</div>
+      <div class="sub">Portfolio Management Dashboard</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span id="last-updated"></span>
+    <button class="btn btn-outline" style="padding:5px 14px;font-size:.8rem;color:white;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)" onclick="document.getElementById('file-input').click()">↑ Load Excel</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ── Upload Zone ──────────────────────────────────────────────────── -->
+  <div id="upload-zone">
+    <div class="icon">📊</div>
+    <h2>Drop your Excel file here to load the dashboard</h2>
+    <p>Fill in the template below, save it, then upload — your full portfolio dashboard appears instantly.<br>Works offline. No data leaves your computer.</p>
+    <div class="btns">
+      <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">📂 Choose Excel File</button>
+      <button class="btn btn-green"   id="dl-template-btn">⬇️ Download Template</button>
+    </div>
+    <p style="margin-top:14px;font-size:.8rem;color:#999">Accepts .xlsx or .csv files · Data stays local in your browser</p>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+  </div>
+
+  <!-- ── Main Dashboard (shown after file load) ───────────────────────── -->
+  <div id="dashboard">
+
+    <!-- Reload prompt -->
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px;gap:8px;">
+      <button class="btn btn-outline" onclick="document.getElementById('file-input').click()" style="font-size:.82rem;padding:6px 14px;">🔄 Reload Excel</button>
+      <button class="btn btn-outline" id="dl-template-btn2" style="font-size:.82rem;padding:6px 14px;">⬇️ New Template</button>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-grid mb20" id="kpi-row"></div>
+
+    <!-- Charts + Portfolio Table -->
+    <div class="row2 mb20">
+      <div class="card">
+        <div class="section-title">📋 Portfolio Status</div>
+        <div class="table-wrap">
+          <table id="portfolio-table">
+            <thead>
+              <tr>
+                <th>Project</th><th>Programme</th><th>Phase</th>
+                <th>RAG</th><th>% Done</th><th>Budget (HK$)</th><th>Spend (HK$)</th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">🔴🟡🟢 RAG Distribution</div>
+        <div class="chart-container">
+          <canvas id="rag-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion + Gantt -->
+    <div class="row2 mb20">
+      <div class="card">
+        <div class="section-title">📈 % Complete by Project</div>
+        <div class="chart-container" style="height:280px">
+          <canvas id="complete-chart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">📅 Project Timeline</div>
+        <div class="gantt-wrap" id="gantt-container"></div>
+      </div>
+    </div>
+
+    <!-- Project Cards -->
+    <div class="section-title" style="padding:0 0 8px;border-bottom:2px solid #E8EEF8;margin-bottom:16px">🗂️ Project Detail Cards</div>
+    <div class="project-cards-grid" id="project-cards"></div>
+
+  </div><!-- /dashboard -->
+</div><!-- /main -->
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   DATA MODEL & EXCEL PARSING
+   ══════════════════════════════════════════════════════════════════════════ */
+
+let STATE = { projects: [], actions: [], loaded: false };
+
+// ── Expected columns (case-insensitive, underscores/spaces interchangeable) ──
+const COL_ALIASES = {
+  project_name:      ['project_name','project name','name','project'],
+  programme:         ['programme','program','portfolio'],
+  phase:             ['phase'],
+  rag_status:        ['rag_status','rag status','rag','status'],
+  pct_complete:      ['pct_complete','pct complete','% complete','percent complete','completion','progress'],
+  start_date:        ['start_date','start date','start'],
+  end_date:          ['end_date','end date','end','target date'],
+  budget_hkd:        ['budget_hkd','budget hkd','budget (hk$)','budget','total budget'],
+  spend_to_date:     ['spend_to_date','spend to date','spend (hk$)','spend','actual spend'],
+  objective:         ['objective','purpose','description'],
+  as_is_status:      ['as_is_status','as is status','as-is status','current status','status summary','summary'],
+  next_steps:        ['next_steps','next steps','actions','next action'],
+  team_members:      ['team_members','team members','team','members'],
+  top_risks:         ['top_risks','top risks','risks','risk'],
+  overdue_actions:   ['overdue_actions','overdue actions','overdue'],
+  open_milestones:   ['open_milestones','open milestones','milestones'],
+  next_milestone:    ['next_milestone','next milestone','next milestone date'],
+  highlights:        ['highlights','wins','what went well'],
+  blockers:          ['blockers','issues','blockers/issues'],
+  owner:             ['owner','project manager','pm','project owner'],
+  priority:          ['priority'],
+};
+
+function normaliseKey(str) {
+  return (str || '').toString().trim().toLowerCase().replace(/[\s\-]+/g, '_');
+}
+
+function mapColumns(headers) {
+  // returns { canonical_key: actual_header_index }
+  const normHeaders = headers.map(normaliseKey);
+  const map = {};
+  for (const [canon, aliases] of Object.entries(COL_ALIASES)) {
+    for (const alias of aliases) {
+      const norm = normaliseKey(alias);
+      const idx = normHeaders.indexOf(norm);
+      if (idx !== -1) { map[canon] = idx; break; }
+    }
+  }
+  return map;
+}
+
+function parseRow(row, colMap) {
+  const get = (key, fallback = '') => {
+    const idx = colMap[key];
+    if (idx === undefined || idx === null) return fallback;
+    const v = row[idx];
+    return (v === undefined || v === null) ? fallback : v;
+  };
+  const getStr  = (k, fb = '') => String(get(k, fb)).trim();
+  const getNum  = (k, fb = 0)  => { const v = parseFloat(get(k, fb)); return isNaN(v) ? fb : v; };
+
+  const rag = (() => {
+    const r = getStr('rag_status').toLowerCase();
+    if (r.includes('red'))   return 'Red';
+    if (r.includes('green')) return 'Green';
+    return 'Amber';
+  })();
+
+  return {
+    name:            getStr('project_name') || getStr('name') || '(unnamed)',
+    programme:       getStr('programme'),
+    phase:           getStr('phase') || 'Execution',
+    rag_status:      rag,
+    pct_complete:    Math.min(100, Math.max(0, getNum('pct_complete'))),
+    start_date:      getStr('start_date'),
+    end_date:        getStr('end_date'),
+    budget_hkd:      getNum('budget_hkd'),
+    spend_to_date:   getNum('spend_to_date'),
+    objective:       getStr('objective'),
+    as_is_status:    getStr('as_is_status'),
+    next_steps:      getStr('next_steps'),
+    team_members:    getStr('team_members'),
+    top_risks:       getStr('top_risks'),
+    overdue_actions: getNum('overdue_actions'),
+    open_milestones: getNum('open_milestones'),
+    next_milestone:  getStr('next_milestone'),
+    highlights:      getStr('highlights'),
+    blockers:        getStr('blockers'),
+    owner:           getStr('owner'),
+    priority:        getNum('priority', 3),
+  };
+}
+
+function parseActionsSheet(ws) {
+  if (!ws) return [];
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (data.length < 2) return [];
+  const headers = data[0];
+  const colMap  = mapColumns(headers);
+  return data.slice(1)
+    .filter(r => r.some(c => c !== ''))
+    .map(r => ({
+      project:  String(r[colMap['project_name'] ?? colMap['project'] ?? 0] || '').trim(),
+      title:    String(r[colMap['title'] ?? colMap['action'] ?? 1] || '').trim(),
+      owner:    String(r[colMap['owner'] ?? 2] || '').trim(),
+      due_date: String(r[colMap['due_date'] ?? colMap['due'] ?? 3] || '').trim(),
+      status:   String(r[colMap['status'] ?? 4] || 'Open').trim(),
+      priority: String(r[colMap['priority'] ?? 5] || 'Medium').trim(),
+    }))
+    .filter(a => a.title);
+}
+
+function loadXLSX(buffer) {
+  const wb = XLSX.read(buffer, { type: 'array', cellDates: true });
+
+  // Find projects sheet (first sheet, or named "Projects"/"Project Updates")
+  const projectSheetName = wb.SheetNames.find(n =>
+    /project/i.test(n)
+  ) || wb.SheetNames[0];
+
+  const ws = wb.Sheets[projectSheetName];
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (data.length < 2) return { projects: [], actions: [] };
+
+  const headers = data[0];
+  const colMap  = mapColumns(headers);
+  const projects = data.slice(1)
+    .filter(r => r.some(c => c !== ''))
+    .map(r => parseRow(r, colMap))
+    .filter(p => p.name && p.name !== '(unnamed)');
+
+  // Actions sheet (optional)
+  const actionSheetName = wb.SheetNames.find(n => /action/i.test(n));
+  const actions = parseActionsSheet(actionSheetName ? wb.Sheets[actionSheetName] : null);
+
+  return { projects, actions };
+}
+
+function loadCSV(text) {
+  const wb = XLSX.read(text, { type: 'string' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (data.length < 2) return { projects: [], actions: [] };
+  const headers = data[0];
+  const colMap  = mapColumns(headers);
+  const projects = data.slice(1)
+    .filter(r => r.some(c => c !== ''))
+    .map(r => parseRow(r, colMap))
+    .filter(p => p.name && p.name !== '(unnamed)');
+  return { projects, actions: [] };
+}
+
+/* ── File input handler ──────────────────────────────────────────────────── */
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  const isCsv  = file.name.toLowerCase().endsWith('.csv');
+
+  reader.onload = (e) => {
+    try {
+      const result = isCsv
+        ? loadCSV(e.target.result)
+        : loadXLSX(new Uint8Array(e.target.result));
+
+      if (!result.projects.length) {
+        alert('No project data found. Make sure your file has the correct columns.\nDownload the template to see the expected format.');
+        return;
+      }
+      STATE = { ...result, loaded: true };
+      document.getElementById('last-updated').textContent =
+        'Loaded: ' + file.name + ' · ' + new Date().toLocaleTimeString();
+      renderDashboard();
+    } catch (err) {
+      alert('Error reading file: ' + err.message);
+      console.error(err);
+    }
+  };
+
+  if (isCsv) reader.readAsText(file);
+  else        reader.readAsArrayBuffer(file);
+}
+
+/* ── Wire up file input & drag-drop ─────────────────────────────────────── */
+document.getElementById('file-input').addEventListener('change', e => {
+  handleFile(e.target.files[0]);
+});
+
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag-over');
+  handleFile(e.dataTransfer.files[0]);
+});
+</script>
+<!-- Steps 3–6 will add renderDashboard() and chart code -->
+<script>
+function renderDashboard() {
+  document.getElementById('upload-zone').style.display = 'none';
+  document.getElementById('dashboard').style.display   = 'block';
+  renderKPI();
+  renderPortfolioTable();
+  renderProjectCards();
+  renderCharts();
+  renderGantt();
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   KPI TILES
+   ══════════════════════════════════════════════════════════════════════════ */
+function renderKPI() {
+  const p  = STATE.projects;
+  const total  = p.length;
+  const greens = p.filter(x => x.rag_status === 'Green').length;
+  const ambers = p.filter(x => x.rag_status === 'Amber').length;
+  const reds   = p.filter(x => x.rag_status === 'Red').length;
+  const overdue = p.reduce((s, x) => s + (Number(x.overdue_actions) || 0), 0);
+  const budget  = p.reduce((s, x) => s + (Number(x.budget_hkd) || 0), 0);
+  const spend   = p.reduce((s, x) => s + (Number(x.spend_to_date) || 0), 0);
+
+  const tiles = [
+    { val: total,           lbl: 'Active Projects',   cls: 'kpi-blue'  },
+    { val: greens,          lbl: '🟢 On Track',        cls: 'kpi-green' },
+    { val: ambers,          lbl: '🟡 At Risk',         cls: 'kpi-amber' },
+    { val: reds,            lbl: '🔴 Critical',         cls: 'kpi-red'   },
+    { val: overdue,         lbl: '⚠️ Overdue Actions',  cls: reds > 0 || overdue > 0 ? 'kpi-red' : 'kpi-blue' },
+    { val: fmtHKD(budget),  lbl: 'Total Budget',       cls: 'kpi-blue'  },
+    { val: fmtHKD(spend),   lbl: 'Spend to Date',      cls: 'kpi-dark'  },
+  ];
+
+  document.getElementById('kpi-row').innerHTML = tiles.map(t =>
+    `<div class="kpi-tile ${t.cls}">
+       <div class="val">${t.val}</div>
+       <div class="lbl">${t.lbl}</div>
+     </div>`
+  ).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PORTFOLIO TABLE
+   ══════════════════════════════════════════════════════════════════════════ */
+function renderPortfolioTable() {
+  const tbody = document.getElementById('portfolio-tbody');
+  tbody.innerHTML = STATE.projects.map(p => {
+    const pct    = Number(p.pct_complete) || 0;
+    const colour = ragColour(p.rag_status);
+    const budget = Number(p.budget_hkd) || 0;
+    const spend  = Number(p.spend_to_date) || 0;
+    const spendPct = budget > 0 ? Math.round(spend / budget * 100) : 0;
+    return `
+      <tr>
+        <td><strong>${esc(p.name)}</strong><br><small style="color:var(--muted)">${esc(p.owner)}</small></td>
+        <td><span class="tag">${esc(p.programme) || '—'}</span></td>
+        <td>${esc(p.phase)}</td>
+        <td><span class="rag-pill rag-${p.rag_status}">${p.rag_status}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="progress-bar-wrap" style="flex:1">
+              <div class="progress-bar-fill" style="width:${pct}%;background:${colour}"></div>
+            </div>
+            <span style="font-size:.8rem;min-width:32px;text-align:right">${pct}%</span>
+          </div>
+        </td>
+        <td style="text-align:right">${budget ? 'HK$' + fmtNum(budget) : '—'}</td>
+        <td style="text-align:right">${spend ? 'HK$' + fmtNum(spend) + '<br><small style="color:var(--muted)">'+spendPct+'%</small>' : '—'}</td>
+      </tr>`;
+  }).join('') || '<tr><td colspan="7" class="empty-msg">No projects loaded.</td></tr>';
+}
+
+/* ── Helpers ─────────────────────────────────────────────────────────────── */
+function ragColour(rag) {
+  return rag === 'Green' ? '#00B050' : rag === 'Red' ? '#C00000' : '#FFC000';
+}
+function fmtNum(n) {
+  if (!n) return '0';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return n.toFixed(0);
+}
+function fmtHKD(n) {
+  if (!n || n === 0) return 'HK$0';
+  return 'HK$' + fmtNum(n);
+}
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ── Date formatter ────────────────────────────────────────────────────── */
+function fmtDate(d) {
+  if (!d) return '—';
+  const s = String(d).trim();
+  if (!s) return '—';
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime())) {
+    return dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+  return s;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PROJECT CARDS — 8 KEY ITEMS
+   ══════════════════════════════════════════════════════════════════════════ */
+function renderProjectCards() {
+  const container = document.getElementById('project-cards');
+  if (!STATE.projects.length) {
+    container.innerHTML = '<p class="empty-msg">No projects to display.</p>';
+    return;
+  }
+  container.innerHTML = STATE.projects.map(p => {
+    const pct    = Number(p.pct_complete) || 0;
+    const colour = ragColour(p.rag_status);
+    const budget = Number(p.budget_hkd)    || 0;
+    const spend  = Number(p.spend_to_date) || 0;
+    const spendPct = budget > 0 ? Math.round(spend / budget * 100) : 0;
+
+    // Team chips
+    const teamHtml = p.team_members
+      ? p.team_members.split(/[,;|\n]+/).map(t=>t.trim()).filter(Boolean)
+          .map(t=>`<span class="team-chip">${esc(t)}</span>`).join('')
+      : (p.owner ? `<span class="team-chip">${esc(p.owner)}</span>` : '<em style="color:var(--muted)">—</em>');
+
+    // Timeline
+    const timelineHtml = `
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px">
+        ${esc(fmtDate(p.start_date))} → ${esc(fmtDate(p.end_date))}
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%;background:${colour}"></div>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:2px">${pct}% complete</div>`;
+
+    // As-Is Status
+    const ragLabel = p.rag_status==='Green'?'On Track':p.rag_status==='Red'?'Critical':'At Risk';
+    const statusHtml = `
+      <span class="rag-pill rag-${p.rag_status}" style="margin-bottom:5px;display:inline-block">
+        ${p.rag_status} — ${ragLabel}
+      </span>
+      <div style="font-size:.83rem;margin-top:3px">${esc(p.as_is_status)||'<em style="color:var(--muted)">No status</em>'}</div>`;
+
+    // Next Steps
+    const steps = (p.next_steps||'').split(/\n|;\s*|\d+[\.\)]\s+/).filter(s=>s.trim());
+    const stepsHtml = steps.length
+      ? steps.slice(0,4).map((s,i)=>`<div class="step-item"><span class="step-num">${i+1}.</span>${esc(s.trim())}</div>`).join('')
+      : '<em style="color:var(--muted)">—</em>';
+
+    // Risks
+    const risks = (p.top_risks||'').split(/\n|\|/).filter(r=>r.trim());
+    const risksHtml = risks.length
+      ? risks.slice(0,3).map(r=>`<div class="risk-item">⚠ ${esc(r.trim())}</div>`).join('')
+      : '<em style="color:var(--muted)">No risks logged</em>';
+
+    // Project Details
+    const detailsHtml = `<div style="font-size:.83rem;line-height:1.9">
+      <div><strong>Phase:</strong> ${esc(p.phase)||'—'}</div>
+      <div><strong>Programme:</strong> ${esc(p.programme)||'—'}</div>
+      <div><strong>Budget:</strong> ${budget?'HK$'+fmtNum(budget):'—'}</div>
+      <div><strong>Spend:</strong> ${spend?'HK$'+fmtNum(spend)+' ('+spendPct+'%)':'—'}</div>
+      ${p.open_milestones?`<div><strong>Open Milestones:</strong> ${p.open_milestones}</div>`:''}
+      ${p.next_milestone?`<div><strong>Next Milestone:</strong> ${esc(p.next_milestone)}</div>`:''}
+      ${p.highlights?`<div style="color:#375623;margin-top:3px">✅ ${esc(p.highlights.substring(0,90))}</div>`:''}
+      ${p.blockers?`<div style="color:var(--red)">🚫 ${esc(p.blockers.substring(0,90))}</div>`:''}
+    </div>`;
+
+    return `
+    <div class="project-card">
+      <div class="pc-header">
+        <div>
+          <div class="pc-name">${esc(p.name)}</div>
+          <div class="pc-meta">${[p.programme,p.phase].filter(Boolean).map(esc).join(' · ')}</div>
+        </div>
+        <span class="rag-pill rag-${p.rag_status}" style="flex-shrink:0">${p.rag_status}</span>
+      </div>
+      <div class="pc-body">
+        <div class="pc-col">
+          <div class="pc-field"><div class="pc-label">🎯 Objective</div>
+            <div class="pc-value">${esc(p.objective)||'<em style="color:var(--muted)">—</em>'}</div></div>
+          <div class="pc-field"><div class="pc-label">👥 Team Members</div>
+            <div class="pc-value">${teamHtml}</div></div>
+          <div class="pc-field"><div class="pc-label">📅 Timeline</div>
+            <div class="pc-value">${timelineHtml}</div></div>
+          <div class="pc-field"><div class="pc-label">🚦 As-Is Status</div>
+            <div class="pc-value">${statusHtml}</div></div>
+        </div>
+        <div class="pc-col">
+          <div class="pc-field"><div class="pc-label">➡️ Next Steps</div>
+            <div class="pc-value">${stepsHtml}</div></div>
+          <div class="pc-field"><div class="pc-label">⚠️ Risks</div>
+            <div class="pc-value">${risksHtml}</div></div>
+          <div class="pc-field"><div class="pc-label">📋 Project Details</div>
+            <div class="pc-value">${detailsHtml}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EXCEL TEMPLATE GENERATOR (uses SheetJS to build .xlsx in-browser)
+   ══════════════════════════════════════════════════════════════════════════ */
+function downloadTemplate() {
+  const wb = XLSX.utils.book_new();
+
+  // ── Projects sheet ──────────────────────────────────────────────────────
+  const headers = [
+    'project_name','programme','phase','rag_status','pct_complete',
+    'start_date','end_date','budget_hkd','spend_to_date',
+    'objective','as_is_status','next_steps','team_members',
+    'top_risks','overdue_actions','open_milestones','next_milestone',
+    'highlights','blockers','owner','priority'
+  ];
+
+  const examples = [
+    ['ERP Modernisation','Digital','Execution','Amber',62,
+     '2024-01-15','2025-06-30',14000000,9100000,
+     'Replace legacy ERP with SAP S/4HANA',
+     'Integration testing ongoing. 2 critical interfaces delayed.',
+     '1. Finalise payroll API by 30 Apr\n2. Complete Finance UAT\n3. Cleanse 400 data exceptions',
+     'David Chan (PM), Eric Tam (Tech Lead), Wendy Fok (BA)',
+     'Vendor resource shortage | Data quality issues',
+     3,2,'2025-04-30 — Finance UAT Complete',
+     'Finance API testing passed 8/10 scenarios',
+     'SAP consultant bandwidth — escalated','David Chan',1],
+    ['Customer Portal Relaunch','Digital','Execution','Green',78,
+     '2024-03-01','2025-05-15',3200000,2500000,
+     'Rebuild customer self-service portal to reduce call centre volume by 30%',
+     'Phase 2 UAT complete with 94% pass rate. Go-live 15 May.',
+     '1. Fix 12 UAT defects\n2. Prepare go-live comms\n3. Train frontline staff',
+     'Amy Leung (PM), Kevin Chow (UX), Chloe Wu (Dev)',
+     'Minor UAT defects — being resolved',
+     0,1,'2025-05-15 — Go-Live',
+     'UAT sign-off received from Customer Service Director','','Amy Leung',2],
+    ['Data Governance Framework','Data & Analytics','Initiation','Red',10,
+     '2024-09-01','2026-03-31',1100000,110000,
+     'Establish enterprise data governance policies and data catalogue',
+     'CRITICAL: Executive sponsor resigned. Project on hold.',
+     '1. Escalate to Steering Committee\n2. Scope alignment workshop\n3. Revise project charter',
+     'Sarah Ng (PM), Ben Liu (Data Architect)',
+     'No executive sponsor | Scope dispute between IT and Finance',
+     2,1,'2025-04-30 — Charter Approved',
+     '','No sponsor appointed — escalated to CEO office','Sarah Ng',1],
+  ];
+
+  const wsData = [headers, ...examples];
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths
+  ws['!cols'] = headers.map(h => ({
+    wch: ['objective','as_is_status','next_steps','top_risks','highlights','blockers'].includes(h) ? 45 : 22
+  }));
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Projects');
+
+  // ── Actions sheet ────────────────────────────────────────────────────────
+  const actHeaders = ['project_name','title','owner','due_date','status','priority','description'];
+  const actExamples = [
+    ['ERP Modernisation','Resolve 400 data migration exceptions','Wendy Fok','2025-04-25','In Progress','High','Finance team sign-off on business rules needed'],
+    ['ERP Modernisation','Finalise Finance module UAT','Eric Tam','2025-04-30','Open','High',''],
+    ['Data Governance Framework','Escalate sponsor gap to Steering Committee','Sarah Ng','2025-04-22','Open','High',''],
+    ['Customer Portal Relaunch','Fix 12 outstanding UAT defects','Chloe Wu','2025-05-05','In Progress','Medium',''],
+  ];
+  const actWs = XLSX.utils.aoa_to_sheet([actHeaders, ...actExamples]);
+  actWs['!cols'] = actHeaders.map(() => ({ wch: 25 }));
+  XLSX.utils.book_append_sheet(wb, actWs, 'Actions');
+
+  // ── Instructions sheet ────────────────────────────────────────────────────
+  const instData = [
+    ['TRANSFORMATION OFFICE — DASHBOARD TEMPLATE INSTRUCTIONS'],
+    [''],
+    ['HOW TO USE'],
+    ['1. Fill in the "Projects" sheet — one row per project.'],
+    ['2. Fill in the "Actions" sheet — one row per action item (optional).'],
+    ['3. Save this file.'],
+    ['4. Open dashboard.html in your browser.'],
+    ['5. Drag and drop this file onto the dashboard — it will update instantly.'],
+    ['6. Repeat whenever you want to refresh the dashboard.'],
+    [''],
+    ['REQUIRED COLUMNS (Projects sheet)'],
+    ['project_name  — Project name (must be unique)'],
+    ['rag_status    — Must be: Red, Amber, or Green'],
+    ['as_is_status  — Current status narrative (shown on project card)'],
+    [''],
+    ['TIPS'],
+    ['• For next_steps, put one action per line (press Alt+Enter inside a cell).'],
+    ['• For top_risks, separate multiple risks with a | character.'],
+    ['• For team_members, separate with commas: "Amy (PM), Kevin (UX)"'],
+    ['• Dates: use YYYY-MM-DD format, e.g. 2025-06-30'],
+    ['• budget_hkd and spend_to_date: plain numbers, no $ sign'],
+    ['• pct_complete: number 0-100'],
+    [''],
+    ['COLUMN REFERENCE'],
+    ['project_name     | Project name'],
+    ['programme        | Programme or portfolio grouping'],
+    ['phase            | Initiation / Planning / Execution / Closure'],
+    ['rag_status       | Red / Amber / Green'],
+    ['pct_complete     | 0 to 100'],
+    ['start_date       | YYYY-MM-DD'],
+    ['end_date         | YYYY-MM-DD'],
+    ['budget_hkd       | Total budget in HK$'],
+    ['spend_to_date    | Cumulative spend in HK$'],
+    ['objective        | Purpose of the project'],
+    ['as_is_status     | Current status description'],
+    ['next_steps       | Top actions (one per line)'],
+    ['team_members     | Names and roles (comma-separated)'],
+    ['top_risks        | Risks (pipe | separated)'],
+    ['overdue_actions  | Number of overdue actions'],
+    ['open_milestones  | Number of open milestones'],
+    ['next_milestone   | Date — Milestone name'],
+    ['highlights       | What went well'],
+    ['blockers         | Current blockers'],
+    ['owner            | Project manager name'],
+    ['priority         | 1 (highest) to 5 (lowest)'],
+  ];
+  const instWs = XLSX.utils.aoa_to_sheet(instData);
+  instWs['!cols'] = [{ wch: 70 }];
+  XLSX.utils.book_append_sheet(wb, instWs, 'Instructions');
+
+  XLSX.writeFile(wb, 'portfolio_dashboard_template.xlsx');
+}
+
+/* Wire up template download buttons */
+document.getElementById('dl-template-btn').addEventListener('click', downloadTemplate);
+document.getElementById('dl-template-btn2').addEventListener('click', downloadTemplate);
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CHARTS (RAG donut + completion bar)
+   ══════════════════════════════════════════════════════════════════════════ */
+let _ragChart = null, _completeChart = null;
+
+function renderCharts() {
+  const p = STATE.projects;
+  const green = p.filter(x=>x.rag_status==='Green').length;
+  const amber = p.filter(x=>x.rag_status==='Amber').length;
+  const red   = p.filter(x=>x.rag_status==='Red').length;
+
+  // RAG donut
+  const ragCtx = document.getElementById('rag-chart').getContext('2d');
+  if (_ragChart) _ragChart.destroy();
+  _ragChart = new Chart(ragCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Green — On Track', 'Amber — At Risk', 'Red — Critical'],
+      datasets: [{ data: [green, amber, red],
+        backgroundColor: ['#00B050','#FFC000','#C00000'],
+        borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      cutout: '60%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} projects` } }
+      }
+    }
+  });
+
+  // Completion bar
+  const sorted = [...p].sort((a,b)=>a.pct_complete - b.pct_complete);
+  const completeCtx = document.getElementById('complete-chart').getContext('2d');
+  if (_completeChart) _completeChart.destroy();
+  _completeChart = new Chart(completeCtx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(x => x.name.length > 22 ? x.name.substring(0,22)+'…' : x.name),
+      datasets: [{
+        label: '% Complete',
+        data: sorted.map(x => x.pct_complete),
+        backgroundColor: sorted.map(x => ragColour(x.rag_status)),
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { max: 100, ticks: { callback: v => v+'%' } },
+        y: { ticks: { font: { size: 11 } } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.raw}% complete` } }
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   GANTT (CSS-based, no library)
+   ══════════════════════════════════════════════════════════════════════════ */
+function renderGantt() {
+  const container = document.getElementById('gantt-container');
+  const projects  = STATE.projects.filter(p => p.start_date && p.end_date);
+  if (!projects.length) {
+    container.innerHTML = '<p class="empty-msg">Add start_date and end_date columns to see the timeline.</p>';
+    return;
+  }
+
+  const allDates = projects.flatMap(p => [new Date(p.start_date), new Date(p.end_date)]).filter(d => !isNaN(d));
+  if (!allDates.length) { container.innerHTML = '<p class="empty-msg">No valid dates found.</p>'; return; }
+
+  const minD = new Date(Math.min(...allDates));
+  const maxD = new Date(Math.max(...allDates));
+  const span = maxD - minD || 1;
+
+  const toLeft  = d => Math.max(0, Math.min(100, ((new Date(d) - minD) / span) * 100));
+  const toWidth = (s, e) => Math.max(1, toLeft(e) - toLeft(s));
+
+  const colourMap = { Green:'#00B050', Amber:'#FFC000', Red:'#C00000' };
+
+  container.innerHTML = `
+    <div style="font-size:.75rem;color:var(--muted);display:grid;grid-template-columns:180px 1fr;gap:8px;padding:4px 0;border-bottom:2px solid var(--border)">
+      <div>Project</div>
+      <div style="display:flex;justify-content:space-between">
+        <span>${fmtDate(minD.toISOString().slice(0,10))}</span>
+        <span>${fmtDate(maxD.toISOString().slice(0,10))}</span>
+      </div>
+    </div>
+    ${projects.map(p => {
+      const left  = toLeft(p.start_date).toFixed(1);
+      const width = toWidth(p.start_date, p.end_date).toFixed(1);
+      const colour = colourMap[p.rag_status] || '#4472C4';
+      const textColour = p.rag_status === 'Amber' ? '#333' : 'white';
+      return `
+        <div class="gantt-row" style="grid-template-columns:180px 1fr">
+          <div class="gantt-label" title="${esc(p.name)}">${esc(p.name)}</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:${left}%;width:${width}%;background:${colour};color:${textColour}">
+              ${p.pct_complete}%
+            </div>
+          </div>
+        </div>`;
+    }).join('')}`;
+}
+</script>
+</body>
+</html>
